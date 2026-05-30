@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: Mini Traveloka API
+  description: API untuk booking, payment, dan notification dengan JWT
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Booking Service
+  - url: http://localhost:8081
+    description: Payment Service
+  - url: http://localhost:8082
+    description: Notification Service
+  - url: http://localhost:8083
+    description: Auth Service
+
+paths:
+
+  /auth/login:
+    post:
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '200':
+          description: Login berhasil
+
+  /booking:
+    post:
+      summary: Buat booking tiket
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Booking'
+      responses:
+        '200':
+          description: Booking berhasil
+
+    get:
+      summary: Ambil semua booking
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List booking
+
+  /payment/pay/{id}:
+    post:
+      summary: Bayar tiket
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Payment sukses
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+
+    AuthRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          example: 123456
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        type:
+          type: string
+          example: HOTEL
+        detail:
+          type: string
+          example: Hotel Bali
+        userName:
+          type: string
+          example: Afriza
+        status:
+          type: string
+          example: NEW
